@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美味餐廳 - 進階下單系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        
+        .modal-active {
+            display: flex !important;
+        }
+
+        /* 移除預設的按鈕點擊藍框 */
+        button:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- 導航欄 -->
+    <nav class="bg-white shadow-sm sticky top-0 z-40 mb-6">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-orange-600">🍽️ 美味餐廳</h1>
+            <div class="relative cursor-pointer md:hidden" onclick="toggleCartMobile()">
+                <i class="fas fa-shopping-cart text-xl text-gray-600"></i>
+                <span id="cart-count-badge" class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center hidden">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4">
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <!-- 左側：菜單區 -->
+            <div class="lg:w-2/3">
+                <!-- 分類導航 (桌面端) -->
+                <div class="flex gap-4 mb-8 overflow-x-auto pb-2 scrollbar-hide">
+                    <button onclick="scrollToCategory('main')" class="whitespace-nowrap px-6 py-2 bg-orange-100 text-orange-700 rounded-full font-medium hover:bg-orange-200 transition">🍜 主食</button>
+                    <button onclick="scrollToCategory('dessert')" class="whitespace-nowrap px-6 py-2 bg-pink-100 text-pink-700 rounded-full font-medium hover:bg-pink-200 transition">🍰 甜點</button>
+                    <button onclick="scrollToCategory('drink')" class="whitespace-nowrap px-6 py-2 bg-blue-100 text-blue-700 rounded-full font-medium hover:bg-blue-200 transition">🧋 飲品</button>
+                </div>
+
+                <!-- 主食區 -->
+                <section id="category-main" class="mb-10">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                        <span class="w-1 h-6 bg-orange-500 rounded-full"></span>
+                        熱騰騰主食
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- 商品 1 -->
+                        <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl">🍜</div>
+                            <div class="flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">招牌牛肉麵</h3>
+                                    <p class="text-sm text-gray-500">慢火燉煮 8 小時</p>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-orange-600 font-bold">$150</span>
+                                    <button onclick="addToCart('招牌牛肉麵', 150)" class="bg-orange-500 text-white p-2 px-4 rounded-lg text-sm font-medium hover:bg-orange-600 transition shadow-sm">
+                                        加入
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 商品 2 -->
+                        <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl">🍱</div>
+                            <div class="flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">古早味排骨飯</h3>
+                                    <p class="text-sm text-gray-500">酥脆口感在地美味</p>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-orange-600 font-bold">$120</span>
+                                    <button onclick="addToCart('古早味排骨飯', 120)" class="bg-orange-500 text-white p-2 px-4 rounded-lg text-sm font-medium hover:bg-orange-600 transition shadow-sm">
+                                        加入
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 甜點區 -->
+                <section id="category-dessert" class="mb-10">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                        <span class="w-1 h-6 bg-pink-500 rounded-full"></span>
+                        精選甜點
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl">🍮</div>
+                            <div class="flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">法式焦糖布丁</h3>
+                                    <p class="text-sm text-gray-500">口感滑順，甜而不膩</p>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-orange-600 font-bold">$60</span>
+                                    <button onclick="addToCart('法式焦糖布丁', 60)" class="bg-pink-500 text-white p-2 px-4 rounded-lg text-sm font-medium hover:bg-pink-600 transition shadow-sm">
+                                        加入
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl">🍰</div>
+                            <div class="flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">經典起司蛋糕</h3>
+                                    <p class="text-sm text-gray-500">濃郁奶香入口即化</p>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-orange-600 font-bold">$90</span>
+                                    <button onclick="addToCart('經典起司蛋糕', 90)" class="bg-pink-500 text-white p-2 px-4 rounded-lg text-sm font-medium hover:bg-pink-600 transition shadow-sm">
+                                        加入
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 飲品區 -->
+                <section id="category-drink" class="mb-10">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                        <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+                        沁涼飲品
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl">🧋</div>
+                            <div class="flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">特調珍珠奶茶</h3>
+                                    <p class="text-sm text-gray-500">Q彈珍珠與濃郁奶茶</p>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-orange-600 font-bold">$50</span>
+                                    <button onclick="openDrinkModal('特調珍珠奶茶', 50)" class="bg-blue-500 text-white p-2 px-4 rounded-lg text-sm font-medium hover:bg-blue-600 transition shadow-sm">
+                                        客製化
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 p-4 flex gap-4">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 text-3xl">🍋</div>
+                            <div class="flex flex-col justify-between flex-grow">
+                                <div>
+                                    <h3 class="font-bold text-gray-800">鮮榨檸檬綠茶</h3>
+                                    <p class="text-sm text-gray-500">新鮮現榨，清爽消暑</p>
+                                </div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-orange-600 font-bold">$45</span>
+                                    <button onclick="openDrinkModal('鮮榨檸檬綠茶', 45)" class="bg-blue-500 text-white p-2 px-4 rounded-lg text-sm font-medium hover:bg-blue-600 transition shadow-sm">
+                                        客製化
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 右側：購物車 -->
+            <div id="cart-aside" class="lg:w-1/3 fixed inset-0 z-50 lg:relative lg:inset-auto bg-black bg-opacity-50 lg:bg-transparent hidden lg:block">
+                <div class="absolute right-0 top-0 bottom-0 w-80 lg:w-full bg-white lg:rounded-2xl shadow-xl flex flex-col max-h-[90vh] lg:sticky lg:top-24">
+                    <div class="p-6 border-b flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-shopping-cart text-orange-500"></i>
+                            我的訂單
+                        </h2>
+                        <button onclick="toggleCartMobile()" class="lg:hidden text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div id="cart-items" class="flex-grow overflow-y-auto p-6 custom-scrollbar">
+                        <!-- 購物車空狀態 -->
+                        <div class="flex flex-col items-center justify-center h-full text-gray-400">
+                            <i class="fas fa-ghost text-4xl mb-2"></i>
+                            <p>購物車是空的</p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-t bg-gray-50 rounded-b-2xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-500">總計金額</span>
+                            <span id="total-price" class="text-2xl font-bold text-orange-600">$0</span>
+                        </div>
+                        <button onclick="submitOrder()" class="w-full py-4 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition shadow-lg active:scale-95">
+                            確認下單
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 飲品客製化 Modal -->
+    <div id="drink-modal" class="fixed inset-0 z-[60] bg-black bg-opacity-60 items-center justify-center hidden p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div class="p-6 bg-blue-500 text-white">
+                <h3 id="modal-drink-name" class="text-xl font-bold">飲品客製化</h3>
+                <p class="text-blue-100 text-sm opacity-90">請選擇您的喜好</p>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                <!-- 甜度 -->
+                <div>
+                    <p class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+                        <i class="fas fa-cubes text-blue-400"></i> 甜度選擇
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="正常糖" class="hidden peer" checked>
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition">正常糖</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="半糖" class="hidden peer">
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition">半糖</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="微糖" class="hidden peer">
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition">微糖</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="無糖" class="hidden peer">
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition">無糖</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 冰塊 -->
+                <div>
+                    <p class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+                        <i class="fas fa-ice-cream text-blue-400"></i> 冰塊選擇
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="正常冰" class="hidden peer" checked>
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition text-sm">正常冰</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="少冰" class="hidden peer">
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition text-sm">少冰</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="去冰" class="hidden peer">
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition text-sm">去冰</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ice" value="常溫" class="hidden peer">
+                            <div class="text-center p-2 rounded-lg border border-gray-200 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-gray-50 transition text-sm">常溫</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 pt-0 flex gap-3">
+                <button onclick="closeDrinkModal()" class="flex-1 py-3 border border-gray-200 rounded-xl font-medium text-gray-500 hover:bg-gray-50 transition">
+                    取消
+                </button>
+                <button onclick="confirmDrinkAdd()" class="flex-1 py-3 bg-blue-500 text-white rounded-xl font-bold hover:bg-blue-600 transition shadow-lg">
+                    確定加入
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂通知訊息 (Message Box) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-gray-800 text-white px-6 py-3 rounded-full shadow-2xl hidden items-center gap-3 animate-in slide-in-from-bottom-full duration-300">
+        <i class="fas fa-check-circle text-green-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- 送出訂單成功訊息框 -->
+    <div id="order-success-modal" class="fixed inset-0 z-[100] bg-black bg-opacity-60 items-center justify-center hidden p-4">
+        <div class="bg-white rounded-3xl p-10 text-center max-w-xs w-full shadow-2xl">
+            <div class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">下單成功！</h3>
+            <p class="text-gray-500 mb-6">您的餐點正在準備中...</p>
+            <button onclick="closeSuccessModal()" class="w-full py-3 bg-gray-900 text-white rounded-xl font-bold">
+                好的
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let currentDrink = null;
+
+        // 顯示通知
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        // 切換手機版購物車
+        function toggleCartMobile() {
+            const cartAside = document.getElementById('cart-aside');
+            if (window.innerWidth < 1024) {
+                cartAside.classList.toggle('hidden');
+            }
+        }
+
+        // 滾動到分類
+        function scrollToCategory(cat) {
+            const element = document.getElementById('category-' + cat);
+            const offset = 80;
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = element.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+        }
+
+        // 加入購物車
+        function addToCart(name, price, optionsStr = '') {
+            let existingItem = cart.find(item => item.name === name && item.options === optionsStr);
+            
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ name: name, price: price, options: optionsStr, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`已加入 ${name}`);
+        }
+
+        // 飲品 Modal 邏輯
+        function openDrinkModal(name, price) {
+            currentDrink = { name, price };
+            document.getElementById('modal-drink-name').innerText = name;
+            document.getElementById('drink-modal').classList.add('modal-active');
+        }
+
+        function closeDrinkModal() {
+            document.getElementById('drink-modal').classList.remove('modal-active');
+            currentDrink = null;
+        }
+
+        function confirmDrinkAdd() {
+            let sugar = document.querySelector('input[name="sugar"]:checked').value;
+            let ice = document.querySelector('input[name="ice"]:checked').value;
+            let optionsStr = `${sugar} / ${ice}`;
+            
+            addToCart(currentDrink.name, currentDrink.price, optionsStr);
+            closeDrinkModal();
+        }
+
+        // 購物車數量控制
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // 更新 UI
+        function updateCartUI() {
+            const cartContainer = document.getElementById('cart-items');
+            const totalContainer = document.getElementById('total-price');
+            const badge = document.getElementById('cart-count-badge');
+            let total = 0;
+            let count = 0;
+
+            if (cart.length === 0) {
+                cartContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-gray-400 py-10">
+                        <i class="fas fa-shopping-basket text-4xl mb-4 opacity-20"></i>
+                        <p>購物車是空的</p>
+                    </div>`;
+                totalContainer.innerText = '$0';
+                badge.classList.add('hidden');
+                return;
+            }
+
+            cartContainer.innerHTML = '';
+            cart.forEach((item, index) => {
+                let itemTotal = item.price * item.qty;
+                total += itemTotal;
+                count += item.qty;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'group mb-4 pb-4 border-b border-gray-50 last:border-0';
+                
+                itemDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <div>
+                            <h4 class="font-bold text-gray-800">${item.name}</h4>
+                            ${item.options ? `<p class="text-xs text-blue-500 font-medium">${item.options}</p>` : ''}
+                        </div>
+                        <span class="font-bold text-gray-800">$${itemTotal}</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-3">
+                        <div class="flex items-center bg-gray-100 rounded-lg p-1">
+                            <button onclick="changeQty(${index}, -1)" class="w-7 h-7 flex items-center justify-center bg-white rounded-md shadow-sm hover:text-orange-500 transition">-</button>
+                            <span class="px-3 font-medium text-sm">${item.qty}</span>
+                            <button onclick="changeQty(${index}, 1)" class="w-7 h-7 flex items-center justify-center bg-white rounded-md shadow-sm hover:text-orange-500 transition">+</button>
+                        </div>
+                        <button onclick="removeItem(${index})" class="text-gray-300 hover:text-red-500 transition text-sm">
+                            <i class="far fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                cartContainer.appendChild(itemDiv);
+            });
+
+            totalContainer.innerText = '$' + total;
+            badge.innerText = count;
+            badge.classList.remove('hidden');
+        }
+
+        // 送出訂單
+        function submitOrder() {
+            if (cart.length === 0) {
+                showToast('購物車還是空的喔！');
+                return;
+            }
+            
+            // 模擬 API 請求
+            document.getElementById('order-success-modal').classList.add('modal-active');
+            
+            // 下單後清空
+            cart = [];
+            updateCartUI();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('order-success-modal').classList.remove('modal-active');
+            if (window.innerWidth < 1024) {
+                document.getElementById('cart-aside').classList.add('hidden');
+            }
+        }
+
+        // 初始 UI 更新
+        updateCartUI();
+    </script>
+</body>
+</html>
